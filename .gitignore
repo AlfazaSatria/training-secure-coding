@@ -1,0 +1,20 @@
+# Environment / secrets — never commit these
+.env
+*.env
+
+# Uploaded files — not tracked in git
+uploads/
+pages/member/uploads/
+
+# PHP composer (if added later)
+vendor/
+composer.lock
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,55 @@
+
+services:
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lab_online_course
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "8005:80"
+    depends_on:
+      - mysql_db
+    environment:
+      DB_HOST:     mysql_db
+      DB_PORT:     "3306"
+      DB_USER:     app_user
+      DB_PASSWORD: "${DB_PASSWORD:-change_me_in_dotenv}"
+      DB_NAME:     db_lab_online_course
+      APP_SECRET_KEY: "${APP_SECRET_KEY:-change_me_in_dotenv}"
+      APP_DEBUG:   "false"
+      MAILTRAP_HOST:     "${MAILTRAP_HOST:-sandbox.smtp.mailtrap.io}"
+      MAILTRAP_PORT:     "${MAILTRAP_PORT:-2525}"
+      MAILTRAP_USERNAME: "${MAILTRAP_USERNAME:-}"
+      MAILTRAP_PASSWORD: "${MAILTRAP_PASSWORD:-}"
+
+  mysql_db:
+    image: mysql:8.0
+    container_name: mysql_db_lab_online_course
+    environment:
+      MYSQL_ROOT_PASSWORD:      "${MYSQL_ROOT_PASSWORD:-change_root_password}"
+      MYSQL_DATABASE:           db_lab_online_course
+      MYSQL_USER:               app_user
+      MYSQL_PASSWORD:           "${DB_PASSWORD:-change_me_in_dotenv}"
+    volumes:
+      - db_data_lab_online_course:/var/lib/mysql
+      - ./db_lab_online_course.sql:/docker-entrypoint-initdb.d/database.sql:ro
+    # MySQL port is NOT exposed to the host — only reachable inside the Docker network.
+    # To access it for debugging: docker exec -it mysql_db_lab_online_course mysql -u root -p
+
+  # phpMyAdmin is disabled by default in production.
+  # Uncomment only for local development and never expose to the internet.
+  # phpmyadmin:
+  #   image: phpmyadmin:latest
+  #   container_name: phpmyadmin_lab_online_course
+  #   depends_on:
+  #     - mysql_db
+  #   ports:
+  #     - "127.0.0.1:9005:80"   # Bind to loopback only
+  #   environment:
+  #     PMA_HOST: mysql_db
+  #   restart: always
+
+volumes:
+  db_data_lab_online_course:
